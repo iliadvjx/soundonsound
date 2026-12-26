@@ -1,0 +1,15 @@
+build/
+build-*/
+out/
+.vs/
+.vscode/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+*.user
+*.suo
+*.sln
+*.vcxproj*
+*.log
+*.zip
+*.vst3
