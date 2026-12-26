@@ -86,10 +86,22 @@ jobs:
             Write-Warning "Could not download pluginval: $_"
           }
           if ($exe) {
-            & $exe.FullName --strictness-level 5 --validate-in-process --validate "dist/Aurora Sustain.vst3"
-            if ($LASTEXITCODE -ne 0) {
-              Write-Error "pluginval failed with exit code $LASTEXITCODE"
-              exit $LASTEXITCODE
+            Write-Host "=== Step 1: Headless validation (no GUI) ==="
+            & $exe.FullName --strictness-level 5 --validate-in-process --skip-gui-tests --verbose --validate "dist/Aurora Sustain.vst3" 2>&1 | Out-Host
+            $headlessCode = $LASTEXITCODE
+            Write-Host "Headless pluginval exit code: $headlessCode"
+
+            Write-Host "=== Step 2: Full validation (with Editor GUI) ==="
+            & $exe.FullName --strictness-level 5 --validate-in-process --verbose --validate "dist/Aurora Sustain.vst3" 2>&1 | Out-Host
+            $guiCode = $LASTEXITCODE
+            Write-Host "Full pluginval exit code: $guiCode"
+
+            if ($headlessCode -ne 0 -or $guiCode -ne 0) {
+              Write-Host "=== Checking Windows Application Crash Log ==="
+              Get-WinEvent -FilterHashtable @{LogName='Application'; Id=1000} -MaxEvents 5 -ErrorAction SilentlyContinue |
+                Format-List TimeCreated, Message | Out-Host
+              Write-Error "pluginval failed (headless=$headlessCode, gui=$guiCode)"
+              exit 1
             }
           }
 
