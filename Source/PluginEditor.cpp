@@ -125,8 +125,9 @@ AuroraSustainEditor::AuroraSustainEditor (AuroraSustainProcessor& p)
     midiStatusLabel.setColour (juce::Label::textColourId, Palette::kTextMuted);
     midiStatusLabel.setJustificationType (juce::Justification::centredLeft);
 
-    for (auto* c : { static_cast<juce::Component*> (&presetBox), &prevPresetBtn, &nextPresetBtn,
-                     &engineSosBtn, &engineLoopBtn, &engineSmoothBtn, &advBtn, &panicBtn, &midiStatusLabel })
+    for (juce::Component* c : std::initializer_list<juce::Component*> {
+             &presetBox, &prevPresetBtn, &nextPresetBtn,
+             &engineSosBtn, &engineLoopBtn, &engineSmoothBtn, &advBtn, &panicBtn, &midiStatusLabel })
         content.addAndMakeVisible (c);
 
     // LIVE SIGNAL knobs
@@ -147,9 +148,10 @@ AuroraSustainEditor::AuroraSustainEditor (AuroraSustainProcessor& p)
     echoLevelKnob    = std::make_unique<AuroraKnob> (apvts, kEchoLevel,    "LEVEL",    Palette::kLiveAccent);
     echoToneKnob     = std::make_unique<AuroraKnob> (apvts, kEchoTone,     "TONE",     Palette::kLiveAccent);
 
-    for (auto* c : { static_cast<juce::Component*> (inputTrimKnob.get()), compKnob.get(), boostKnob.get(), liveLevelKnob.get(),
-                     static_cast<juce::Component*> (&echoToggleBtn), &tapBtn,
-                     static_cast<juce::Component*> (echoTimeKnob.get()), echoFeedbackKnob.get(), echoLevelKnob.get(), echoToneKnob.get() })
+    for (juce::Component* c : std::initializer_list<juce::Component*> {
+             inputTrimKnob.get(), compKnob.get(), boostKnob.get(), liveLevelKnob.get(),
+             &echoToggleBtn, &tapBtn,
+             echoTimeKnob.get(), echoFeedbackKnob.get(), echoLevelKnob.get(), echoToneKnob.get() })
         content.addAndMakeVisible (c);
 
     // SUSTAINED SIGNAL panel
@@ -233,12 +235,12 @@ AuroraSustainEditor::AuroraSustainEditor (AuroraSustainProcessor& p)
                                                              [this] { startMidiLearn (MidiFunction::SosSend); });
     advDrawer.movementKnob   = std::make_unique<AuroraKnob> (apvts, kMovement,   "MOVEMENT",    Palette::kPadAccent);
 
-    for (auto* c : { static_cast<juce::Component*> (&advDrawer.chLabel), &advDrawer.chBox,
-                     &advDrawer.behLabel, &advDrawer.behBox,
-                     &advDrawer.oneSwitchToggle, &advDrawer.echoOnPadToggle, &advDrawer.tempoSyncToggle,
-                     &advDrawer.resetMidiBtn, &advDrawer.saveGlobalBtn, &advDrawer.closeBtn,
-                     static_cast<juce::Component*> (advDrawer.attackSkipKnob.get()),
-                     advDrawer.sosSendKnob.get(), advDrawer.movementKnob.get() })
+    for (juce::Component* c : std::initializer_list<juce::Component*> {
+             &advDrawer.chLabel, &advDrawer.chBox,
+             &advDrawer.behLabel, &advDrawer.behBox,
+             &advDrawer.oneSwitchToggle, &advDrawer.echoOnPadToggle, &advDrawer.tempoSyncToggle,
+             &advDrawer.resetMidiBtn, &advDrawer.saveGlobalBtn, &advDrawer.closeBtn,
+             advDrawer.attackSkipKnob.get(), advDrawer.sosSendKnob.get(), advDrawer.movementKnob.get() })
         advDrawer.addAndMakeVisible (c);
 
     for (int i = 0; i < MidiMapper::kNumFunctions; ++i)

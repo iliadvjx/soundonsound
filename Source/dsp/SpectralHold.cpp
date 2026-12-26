@@ -76,6 +76,7 @@ void SpectralHold::prepare (double sampleRate)
     captureAudio.setSize (2, maxCap, false, true, false);
 
     for (auto& l : layers)
+    {
         l.resize (numBins);
         l.peakBins.reserve (static_cast<size_t> (numBins));
     }

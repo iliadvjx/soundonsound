@@ -44,7 +44,7 @@ public:
         g.drawHorizontalLine (static_cast<int> (b.getY() + b.getHeight() * 0.25f), b.getX() + 4.0f, b.getRight() - 4.0f);
         g.drawHorizontalLine (static_cast<int> (b.getY() + b.getHeight() * 0.75f), b.getX() + 4.0f, b.getRight() - 4.0f);
 
-        const auto inner = b.reduced (10.0f, 8.0f);
+        auto inner = b.reduced (10.0f, 8.0f);
         if (snapshot == nullptr)
             return;
 
