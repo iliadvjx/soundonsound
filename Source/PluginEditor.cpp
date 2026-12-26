@@ -37,6 +37,9 @@ void AuroraSustainEditor::AdvancedDrawer::resized()
     echoOnPadToggle.setBounds (lx, 134, 290, 24);
     tempoSyncToggle.setBounds (lx, 160, 290, 24);
 
+    if (! attackSkipKnob || ! sosSendKnob || ! movementKnob)
+        return;
+
     attackSkipKnob->setBounds (lx, 202, 92, 104);
     sosSendKnob->setBounds (lx + 98, 202, 92, 104);
     movementKnob->setBounds (lx + 196, 202, 92, 104);
@@ -61,11 +64,6 @@ AuroraSustainEditor::AuroraSustainEditor (AuroraSustainProcessor& p)
     : AudioProcessorEditor (&p), processor (p)
 {
     setLookAndFeel (&laf);
-    setResizable (true, true);
-    setResizeLimits (static_cast<int> (kBaseW * 0.75f), static_cast<int> (kBaseH * 0.75f),
-                     kBaseW * 2, kBaseH * 2);
-    if (auto* constrainer = getConstrainer())
-        constrainer->setFixedAspectRatio (static_cast<double> (kBaseW) / static_cast<double> (kBaseH));
 
     addAndMakeVisible (content);
 
@@ -288,9 +286,17 @@ AuroraSustainEditor::AuroraSustainEditor (AuroraSustainProcessor& p)
     content.addChildComponent (learnOverlay);
 
     updateMidiTableLabels();
-    updateContextualKnobs();
     updateEngineButtons();
 
+    // Configure resizability ONLY after all child components/knobs are constructed,
+    // because setResizeLimits() triggers resized() immediately when clamping from 0x0.
+    setResizable (true, true);
+    setResizeLimits (static_cast<int> (kBaseW * 0.75f), static_cast<int> (kBaseH * 0.75f),
+                     kBaseW * 2, kBaseH * 2);
+    if (auto* constrainer = getConstrainer())
+        constrainer->setFixedAspectRatio (static_cast<double> (kBaseW) / static_cast<double> (kBaseH));
+
+    updateContextualKnobs();
     setSize (kBaseW, kBaseH);
     startTimerHz (30);
 }
@@ -378,6 +384,17 @@ void AuroraSustainEditor::updateContextualKnobs()
 
 void AuroraSustainEditor::layoutContent()
 {
+    if (! inputTrimKnob || ! compKnob || ! boostKnob || ! liveLevelKnob
+        || ! echoTimeKnob || ! echoFeedbackKnob || ! echoLevelKnob || ! echoToneKnob
+        || ! capLenKnob || ! swellInKnob || ! changeTimeKnob || ! releaseTimeKnob
+        || ! holdDecayKnob || ! loopXfadeKnob || ! movementMainKnob
+        || ! sosTimeKnob || ! sosDecayKnob || ! sosSendMainKnob || ! smearKnob
+        || ! padHpfKnob || ! padLpfKnob || ! padToneKnob || ! padWidthKnob
+        || ! padLevelKnob || ! mixKnob || ! outputKnob)
+    {
+        return;
+    }
+
     content.setBounds (0, 0, kBaseW, kBaseH);
 
     // Header
