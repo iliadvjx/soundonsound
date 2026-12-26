@@ -30,20 +30,34 @@ jobs:
             build/_deps/catch2-src
           key: deps-${{ runner.os }}-juce-9.0.7-catch2-3.8.1
 
-      - name: Configure CMake (Release VST3 + Tests)
+      - name: Ensure Ninja is available
+        shell: pwsh
         run: |
-          cmake -B build -S . -G "Visual Studio 17 2022" -A x64 `
+          if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) {
+            choco install ninja -y --no-progress
+          }
+          cmake --version
+          ninja --version
+          where.exe cl
+
+      - name: Configure CMake (Release VST3 + Tests)
+        shell: pwsh
+        run: |
+          cmake -B build -S . -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
             -DAURORA_BUILD_TESTS=ON `
             -DAURORA_BUILD_STANDALONE=OFF `
             -DFETCHCONTENT_UPDATES_DISCONNECTED=OFF
 
       - name: Build Aurora Sustain VST3 & Unit Tests
+        shell: pwsh
         run: |
-          cmake --build build --config Release --target AuroraSustain_VST3 AuroraSustainTests --parallel
+          cmake --build build --target AuroraSustain_VST3 AuroraSustainTests --parallel
 
       - name: Run Catch2 Unit Tests
+        shell: pwsh
         run: |
-          ctest --test-dir build -C Release --output-on-failure
+          ctest --test-dir build --output-on-failure
 
       - name: Locate & Package VST3 Bundle for FL Studio
         shell: pwsh
