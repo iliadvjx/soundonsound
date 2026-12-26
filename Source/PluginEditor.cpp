@@ -292,7 +292,6 @@ AuroraSustainEditor::AuroraSustainEditor (AuroraSustainProcessor& p)
     updateEngineButtons();
 
     setSize (kBaseW, kBaseH);
-    layoutContent();
     startTimerHz (30);
 }
 
@@ -470,20 +469,30 @@ void AuroraSustainEditor::layoutContent()
 
 void AuroraSustainEditor::resized()
 {
-    const float sx = static_cast<float> (getWidth()) / static_cast<float> (kBaseW);
-    const float sy = static_cast<float> (getHeight()) / static_cast<float> (kBaseH);
-    const float s = juce::jmin (sx, sy);
+    const int w = getWidth();
+    const int h = getHeight();
+    if (w <= 0 || h <= 0)
+        return;
+
+    const float sx = static_cast<float> (w) / static_cast<float> (kBaseW);
+    const float sy = static_cast<float> (h) / static_cast<float> (kBaseH);
+    const float s = juce::jmax (0.1f, juce::jmin (sx, sy));
     content.setTransform (juce::AffineTransform::scale (s));
     layoutContent();
 }
 
 void AuroraSustainEditor::paint (juce::Graphics& g)
 {
-    const float sx = static_cast<float> (getWidth()) / static_cast<float> (kBaseW);
-    const float sy = static_cast<float> (getHeight()) / static_cast<float> (kBaseH);
-    const float s = juce::jmin (sx, sy);
-
+    const int w = getWidth();
+    const int h = getHeight();
     g.fillAll (Palette::kChassisBg);
+    if (w <= 0 || h <= 0)
+        return;
+
+    const float sx = static_cast<float> (w) / static_cast<float> (kBaseW);
+    const float sy = static_cast<float> (h) / static_cast<float> (kBaseH);
+    const float s = juce::jmax (0.1f, juce::jmin (sx, sy));
+
     g.saveState();
     g.addTransform (juce::AffineTransform::scale (s));
 

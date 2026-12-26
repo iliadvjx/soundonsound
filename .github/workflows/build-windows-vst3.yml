@@ -73,20 +73,24 @@ jobs:
           Copy-Item -Path "Docs/FL_Studio_Setup.md" -Destination "dist/FL_Studio_Setup.md" -Force
           Compress-Archive -Path "dist/Aurora Sustain.vst3", "dist/FL_Studio_Setup.md" -DestinationPath "Aurora-Sustain-Windows-VST3.zip" -Force
 
-      - name: Run pluginval (optional strict validation)
+      - name: Run pluginval (strict VST3 load/state/UI check)
         shell: pwsh
-        continue-on-error: true
         run: |
+          $exe = $null
           try {
             $url = "https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip"
             Invoke-WebRequest -Uri $url -OutFile "pluginval.zip" -TimeoutSec 60
             Expand-Archive -Path "pluginval.zip" -DestinationPath "pluginval_dir" -Force
             $exe = Get-ChildItem -Path "pluginval_dir" -Recurse -Filter "pluginval.exe" | Select-Object -First 1
-            if ($exe) {
-              & $exe.FullName --strictness-level 5 --validate "dist/Aurora Sustain.vst3"
-            }
           } catch {
-            Write-Warning "Skipping pluginval: $_"
+            Write-Warning "Could not download pluginval: $_"
+          }
+          if ($exe) {
+            & $exe.FullName --strictness-level 5 --validate-in-process --validate "dist/Aurora Sustain.vst3"
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "pluginval failed with exit code $LASTEXITCODE"
+              exit $LASTEXITCODE
+            }
           }
 
       - name: Upload Windows VST3 Artifact

@@ -996,19 +996,22 @@ void AuroraSustainProcessor::getStateInformation (juce::MemoryBlock& destData)
 
 void AuroraSustainProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
-    if (auto xml = getXmlFromBinary (data, sizeInBytes))
-    {
-        if (xml->hasTagName (apvts.state.getType()))
-        {
-            currentPresetIndex = xml->getIntAttribute ("presetIndex", 0);
-            if (auto* midiXml = xml->getChildByName ("AuroraMidiMap"))
-                midiMapper.fromXml (*midiXml);
+    if (data == nullptr || sizeInBytes <= 0)
+        return;
 
-            // Strip nested midiXml before replacing APVTS ValueTree
-            xml->deleteAllChildElementsWithTagName ("AuroraMidiMap");
-            apvts.replaceState (juce::ValueTree::fromXml (*xml));
-        }
-    }
+    auto xml = getXmlFromBinary (data, sizeInBytes);
+    if (! xml || ! xml->hasTagName (apvts.state.getType()))
+        return;
+
+    currentPresetIndex = std::clamp (xml->getIntAttribute ("presetIndex", 0), 0, std::max (0, getNumPrograms() - 1));
+    if (auto* midiXml = xml->getChildByName ("AuroraMidiMap"))
+        midiMapper.fromXml (*midiXml);
+
+    // Strip nested midiXml before replacing APVTS ValueTree
+    xml->deleteAllChildElementsWithTagName ("AuroraMidiMap");
+    const auto newTree = juce::ValueTree::fromXml (*xml);
+    if (newTree.isValid())
+        apvts.replaceState (newTree);
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
